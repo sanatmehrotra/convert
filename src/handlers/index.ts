@@ -18,6 +18,7 @@ const HANDLERS = {
   vectorDrawable: {},
   meyda: {},
   htmlEmbed: {},
+  mhtml: {},
   htmlToSvg: {},
   mediabunny: {},
   ImageMagick: {},

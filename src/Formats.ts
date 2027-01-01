@@ -199,6 +199,7 @@ const Formats = {
 
   // documents
   HTML: new FormatDefinition("Hypertext Markup Language", "html", "html", "text/html", [Category.DOCUMENT, Category.TEXT]),
+  MHTML: new FormatDefinition("MIME HTML", "mhtml", "mhtml", "multipart/related", Category.DOCUMENT),
   XHTML: new FormatDefinition("Extensible Hypertext Markup Language", "xhtml", "xhtml", "application/xhtml+xml", [Category.DOCUMENT, Category.TEXT]),
   MD: new FormatDefinition("Markdown Document", "markdown", "markdown", "text/markdown", [Category.DOCUMENT, Category.TEXT]),
   TYPST: new FormatDefinition("Typst Document", "typst", "typ", "text/typst", [Category.DOCUMENT, Category.TEXT]),
