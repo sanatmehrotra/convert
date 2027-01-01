@@ -90,6 +90,29 @@ function attemptConversion(files: string[], from: FileFormat, to: FileFormat) {
 //                         START OF TESTS
 // ==================================================================
 
+const subtitles = [Formats.SRT, Formats.VTT, Formats.ASS];
+for (const from of subtitles) {
+  for (const to of [...subtitles, Formats.TEXT]) {
+    if (from === to) continue;
+    test(
+      `${from.extension} → ${to.extension} preserves subtitle timing and dialogue`,
+      async () => {
+        const conversion = await attemptConversion([`captions.${from.extension}`], from, to);
+        expect(conversion?.files).toHaveLength(1);
+        const file = conversion!.files[0];
+        expect(file.name).toBe(`captions.${to.extension}`);
+        const text = new TextDecoder().decode(new Uint8Array(Object.values(file.bytes)));
+        expect(text).toContain("Hello");
+        expect(text).toMatch(/00:01[.,]25/);
+        expect(text).toMatch(/00:03[.,]75/);
+        if (to === Formats.ASS) expect(text).toContain("Style: Default");
+        if (to === Formats.TEXT) expect(text.trim()).toEndWith("\nHello");
+      },
+      { timeout: 60000 },
+    );
+  }
+}
+
 test(
   "png → jpeg",
   async () => {
