@@ -1,8 +1,7 @@
-import { convert } from "mhtml-to-html/browser";
+import { convert } from "mhtml-to-html";
 import Formats from "src/Formats.ts";
 import type { FileData, FileFormat, FormatHandler } from "../FormatHandler.ts";
 import { changeExt, encode } from "src/common/index.ts";
-import { WorkerDOMParser } from "src/common/dom.ts";
 
 export default class mhtmlHandler implements FormatHandler {
   public readonly name = "mhtml";
@@ -24,10 +23,7 @@ export default class mhtmlHandler implements FormatHandler {
   ): Promise<FileData[]> {
     const files: FileData[] = [];
     for (const file of inputFiles) {
-      const page = await convert(file.bytes, {
-        DOMParser: WorkerDOMParser,
-        fetchMissingResources: false,
-      });
+      const page = await convert(file.bytes, { fetchMissingResources: false });
       files.push({ name: changeExt(file.name, outputFormat.extension), bytes: encode(page.data) });
     }
     return files;

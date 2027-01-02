@@ -45,6 +45,37 @@ test("creates one standalone HTML file per web archive", async () => {
   }
 });
 
+function pageArchive(page: string, type = "text/html") {
+  return encode(
+    [
+      "MIME-Version: 1.0",
+      'Content-Type: multipart/related; boundary="page"',
+      "",
+      "--page",
+      `Content-Type: ${type}; charset=utf-8`,
+      "Content-Location: https://example.org/index.html",
+      "",
+      page,
+      "--page--",
+      "",
+    ].join("\r\n"),
+  );
+}
+
+test.each([
+  ["a fragment", "<p>one</p><p>two</p>", "text/html"],
+  ["omitted html tags", "<!DOCTYPE html><title>T</title><p>one</p><p>two</p>", "text/html"],
+  [
+    "XHTML",
+    '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><p>one</p><p>two</p></body></html>',
+    "application/xhtml+xml",
+  ],
+])("keeps the whole page for %s", async (_, page, type) => {
+  const file = { name: "page.mhtml", bytes: pageArchive(page, type) };
+  const [output] = await handler.doConvert([file], mhtml, html);
+  expect(decode(output.bytes)).toContain("<body><p>one</p><p>two</p></body>");
+});
+
 test("rejects input without an HTML page", async () => {
   const file = { name: "broken.mht", bytes: encode("not a web archive") };
   await expect(handler.doConvert([file], mht, html)).rejects.toThrow();
